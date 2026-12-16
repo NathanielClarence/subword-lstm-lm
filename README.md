@@ -1,9 +1,53 @@
-# LSTM Language Model with Subword Units Input Representations
+# Subword Representations for Modern and Historical Javanese
 
-This are implementations of various LSTM-based language models using Tensorflow. 
-Codes are based on tensorflow tutorial on building a PTB LSTM model. 
-Some extensions are made to handle input from subword units level, i.e. characters, character ngrams, morpheme segments 
-(i.e. from BPE/Morfessor).
+Report and code for my Master of Computer Science research project at the University of Melbourne (2021).
+
+> This repository is a fork of [claravania/subword-lstm-lm](https://github.com/claravania/subword-lstm-lm).
+> The language-model code was written by Clara Vania and Adam Lopez for their paper
+> "From Characters to Words to in Between: Do We Capture Morphology?" (ACL 2017).
+> My project used their models to run new experiments on Javanese. My own changes are listed below.
+
+## The project
+
+Javanese has little digital text, and I could find no earlier NLP research on its historical form.
+The project asks three questions:
+
+1. Which subword representations work best for Javanese language models?
+2. How well do models transfer between modern and historical text?
+3. How do they cope with noisy text from optical character recognition (OCR)?
+
+## What I did
+
+- Built two datasets: about 2,800 historical documents (19th and early 20th century) from the
+  sastra.org digital library, and about 25,600 Javanese Wikipedia articles.
+- Replicated the published English and Turkish results first, to check the setup.
+- Trained word, character-trigram and BPE models, composed by addition or a bidirectional LSTM,
+  with three runs per configuration, and compared them by perplexity.
+- Evaluated robustness to OCR noise using Tesseract output, synthetically corrupted text and
+  BPE-Dropout.
+
+## Findings
+
+- Subword models generalised better than whole-word models, within and across the modern and
+  historical sets.
+- Models trained on Wikipedia transferred to historical text better than the reverse.
+- BPE-Dropout handled noisy input best. On the historical test set it lowered perplexity
+  from 33.4 to 26.9.
+- BPE word vectors grouped words by form, while word and trigram vectors grouped them by meaning.
+
+The full report is in [report/Research Report v1.pdf](report/Research%20Report%20v1.pdf).
+
+## What is in this repository
+
+- **Model and training code:** from the original project.
+- **My changes:** the additive model (`add.py`) updated to a newer TensorFlow API, and an unused
+  import removed from `test.py`.
+- **Not included:** the datasets. The historical texts were used under the library's
+  non-commercial terms, so they are not redistributed here.
+
+## Running the models
+
+The usage notes below are from the original project.
 
 ## Dependencies
 1. Tensorflow (tested on v0.10.0)
@@ -57,4 +101,7 @@ Character ngrams:
 The model first segments word into its character ngrams, e.g. cat = ('c', 'a', 't', '^c', 'ca', 'at', 't$). The embedding of the word is computed by summing up all the ngrams embeddings of the word.
 
 
+## Reference
 
+Vania, C., & Lopez, A. (2017). From Characters to Words to in Between: Do We Capture Morphology?
+Proceedings of ACL 2017. doi:10.18653/v1/P17-1184
